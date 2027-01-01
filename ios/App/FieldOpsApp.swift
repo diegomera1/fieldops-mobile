@@ -33,10 +33,6 @@ struct FieldOpsApp: App {
 }
 
 struct WelcomeView: View {
-  private func initials(_ name: String) -> String {
-    let letters: [Character] = name.split(separator: " ").compactMap { word in word.first }
-    return String(letters.prefix(2))
-  }
   @EnvironmentObject private var model: Workspace
   var body: some View {
     ScrollView {
@@ -65,28 +61,7 @@ struct WelcomeView: View {
         } else {
           Text("Select a profile").smallHeading().foregroundStyle(Color.detailInk)
           ForEach(model.invitations) { entry in
-            Button {
-              Task { await model.signIn(entry) }
-            } label: {
-              HStack(spacing: 13) {
-                Text(initials(entry.profile.name))
-                  .font(.headline).foregroundStyle(Color.pine)
-                  .frame(width: 47, height: 47).background(Color.lime, in: Circle())
-                VStack(alignment: .leading, spacing: 4) {
-                  Text(entry.profile.name).font(.headline)
-                  Text(entry.profile.title + " · " + entry.profile.team).font(.subheadline)
-                    .foregroundStyle(Color.detailInk)
-                }.frame(maxWidth: .infinity, alignment: .leading)
-                if model.signingIn == entry.id {
-                  ProgressView()
-                } else {
-                  Image(systemName: "arrow.right").foregroundStyle(Color.action)
-                }
-              }.paper()
-            }.buttonStyle(.plain)
-              .accessibilityLabel("Sign in as " + entry.profile.name + ", " + entry.profile.team)
-              .accessibilityIdentifier("signIn." + entry.id)
-              .disabled(model.busy)
+            InvitationButton(invitation: entry)
           }
         }
         Label(
@@ -95,5 +70,59 @@ struct WelcomeView: View {
         .foregroundStyle(Color.detailInk).font(.footnote).padding(.vertical, 5)
       }.padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 35)
     }.background(Color.canvas.ignoresSafeArea())
+  }
+}
+
+// Keep the async action and the card in separate SwiftUI type-checking scopes.
+private struct InvitationButton: View {
+  let invitation: Invitation
+  @EnvironmentObject private var model: Workspace
+
+  private var signInLabel: String {
+    "Sign in as \(invitation.profile.name), \(invitation.profile.team)"
+  }
+
+  private func signIn() {
+    Task { await model.signIn(invitation) }
+  }
+
+  var body: some View {
+    Button(action: signIn) {
+      ProfileCard(profile: invitation.profile, isSigningIn: model.signingIn == invitation.id)
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(Text(verbatim: signInLabel))
+    .accessibilityIdentifier("signIn.\(invitation.id)")
+    .disabled(model.busy)
+  }
+}
+
+private struct ProfileCard: View {
+  let profile: Profile
+  let isSigningIn: Bool
+
+  private var initials: String {
+    let words = profile.name.split(separator: " ")
+    return String(words.prefix(2).compactMap { $0.first })
+  }
+
+  private var descriptionLine: String { "\(profile.title) · \(profile.team)" }
+
+  var body: some View {
+    HStack(spacing: 13) {
+      Text(verbatim: initials)
+        .font(.headline).foregroundStyle(Color.pine)
+        .frame(width: 47, height: 47).background(Color.lime, in: Circle())
+      VStack(alignment: .leading, spacing: 4) {
+        Text(verbatim: profile.name).font(.headline)
+        Text(verbatim: descriptionLine).font(.subheadline)
+          .foregroundStyle(Color.detailInk)
+      }.frame(maxWidth: .infinity, alignment: .leading)
+      if isSigningIn {
+        ProgressView()
+      } else {
+        Image(systemName: "arrow.right").foregroundStyle(Color.action)
+      }
+    }.paper()
   }
 }

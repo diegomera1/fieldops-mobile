@@ -77,6 +77,7 @@ final class FieldOpsUITests: XCTestCase {
   private func route(_ app: XCUIApplication, record: Bool = false) async throws {
     app.launch()
     try wait(app.buttons["signIn.ines"])
+    XCTAssertEqual(app.buttons["signIn.ines"].label, "Sign in as Inés Vega, Quarry Bay")
     if record { try await capture("login") }
     try tap(app.buttons["signIn.ines"], in: app)
     try wait(app.buttons["task.qb-01"])

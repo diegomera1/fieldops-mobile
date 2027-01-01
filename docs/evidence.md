@@ -32,6 +32,12 @@ A lost-response test drops the connection only after the Worker has returned suc
 
 Type checks, Biome, Swift formatting, the local bundle and Xcode simulator builds succeeded. npm audit and OSV returned no known findings at check time across the 192 locked npm coordinates queried. The Swift implementation uses Apple frameworks and the system SQLite library.
 
+## Compiling the sign-in view on different Xcode versions
+
+The [first GitHub Actions run](https://github.com/diegomera1/fieldops-mobile/actions/runs/53187637512) passed the service and core checks. On Xcode 26.6 the compiler could not type-check the nested SwiftUI sign-in button within its time budget. The same expression had built locally. The failure happened before the simulator tests could run.
+
+The fix separates the asynchronous action in `InvitationButton` from the layout in `ProfileCard`. The parent still owns the session and invitation list. The route helper in the UI suite also checks the accessible name of the synthetic inspector button before tapping it. Reproduce with `npm run test:ios` after setup and compare the [latest workflow results](https://github.com/diegomera1/fieldops-mobile/actions/workflows/ci.yml).
+
 ## Remaining limits
 
 The measurements establish local behavior. They do not cover real cellular handovers, a physical camera, device-lock recovery, background synchronization, a live identity provider, remote GitHub Actions, a cloud deployment or App Store distribution. Manual VoiceOver testing by a user is still valuable. The reviewer’s personal study and approval are separate from these technical checks.
