@@ -129,12 +129,6 @@ struct ReportForm: View {
       }.padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 40)
     }
     .scrollDismissesKeyboard(.interactively)
-    .toolbar {
-      ToolbarItemGroup(placement: .keyboard) {
-        Spacer()
-        Button("Done") { focus = nil }
-      }
-    }
     .fullScreenCover(isPresented: $testCamera) {
       TestCameraView(image: DemoCamera.render(task, reading: Int(reading) ?? 0)) { bytes in
         photo = bytes
@@ -209,7 +203,18 @@ struct ReportForm: View {
         Text("Outside the test range. Mark for attention.").font(.footnote).foregroundStyle(
           Color.caution)
       }
-      Text("Notes").font(.headline).padding(.top, 3)
+      HStack {
+        Text("Notes").font(.headline)
+        Spacer()
+        if focus == .note {
+          Button {
+            focus = nil
+          } label: {
+            Text("Done").font(.subheadline.weight(.semibold)).frame(minWidth: 44, minHeight: 44)
+              .contentShape(Rectangle())
+          }.accessibilityIdentifier("report.finishNote")
+        }
+      }.padding(.top, 3)
       TextField("Describe the inspection", text: $note, axis: .vertical)
         .lineLimit(2...5).focused($focus, equals: .note)
         .accessibilityLabel("Inspection notes").accessibilityIdentifier("report.note")
