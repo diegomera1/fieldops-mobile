@@ -1,0 +1,148 @@
+{
+  "client": "iPhone 17 Pro simulator, iOS 27.3",
+  "clock": "Relative test time in milliseconds. The presenter video omits the launcher interval.",
+  "fixture": "qb-01",
+  "firstRevision": 1,
+  "remoteBeforeDecision": {
+    "reading": 48,
+    "revision": 2
+  },
+  "confirmed": {
+    "reading": 50,
+    "revision": 3,
+    "photo": true
+  },
+  "trace": [
+    {
+      "ms": 0,
+      "event": "marker",
+      "name": "login"
+    },
+    {
+      "ms": 2060,
+      "event": "exchange",
+      "status": 200,
+      "method": "GET",
+      "path": "/api/profiles"
+    },
+    {
+      "ms": 2074,
+      "event": "exchange",
+      "status": 201,
+      "method": "POST",
+      "path": "/api/session"
+    },
+    {
+      "ms": 2092,
+      "event": "exchange",
+      "status": 200,
+      "method": "GET",
+      "path": "/api/tasks"
+    },
+    {
+      "ms": 2588,
+      "event": "marker",
+      "name": "route"
+    },
+    {
+      "ms": 4345,
+      "event": "relay_off"
+    },
+    {
+      "ms": 7049,
+      "event": "marker",
+      "name": "camera"
+    },
+    {
+      "ms": 9527,
+      "event": "marker",
+      "name": "image"
+    },
+    {
+      "ms": 13536,
+      "event": "marker",
+      "name": "draft"
+    },
+    {
+      "ms": 16397,
+      "event": "marker",
+      "name": "offline"
+    },
+    {
+      "ms": 19785,
+      "event": "marker",
+      "name": "pending"
+    },
+    {
+      "ms": 21542,
+      "event": "marker",
+      "name": "before-relaunch"
+    },
+    {
+      "ms": 27748,
+      "event": "marker",
+      "name": "reopened"
+    },
+    {
+      "ms": 29571,
+      "event": "peer_edit"
+    },
+    {
+      "ms": 29600,
+      "event": "relay_on"
+    },
+    {
+      "ms": 37293,
+      "event": "exchange",
+      "status": 409,
+      "method": "PUT",
+      "path": "/api/tasks/qb-01"
+    },
+    {
+      "ms": 37309,
+      "event": "exchange",
+      "status": 200,
+      "method": "GET",
+      "path": "/api/tasks"
+    },
+    {
+      "ms": 37836,
+      "event": "marker",
+      "name": "conflict"
+    },
+    {
+      "ms": 40788,
+      "event": "marker",
+      "name": "compare"
+    },
+    {
+      "ms": 44615,
+      "event": "exchange",
+      "status": 200,
+      "method": "PUT",
+      "path": "/api/tasks/qb-01"
+    },
+    {
+      "ms": 44628,
+      "event": "exchange",
+      "status": 200,
+      "method": "GET",
+      "path": "/api/tasks"
+    },
+    {
+      "ms": 45841,
+      "event": "marker",
+      "name": "synced"
+    },
+    {
+      "ms": 50023,
+      "event": "marker",
+      "name": "complete"
+    },
+    {
+      "ms": 53967,
+      "event": "marker",
+      "name": "evidence"
+    }
+  ]
+}

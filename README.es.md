@@ -1,0 +1,35 @@
+# FieldOps Mobile
+
+**In development · Aplicación nativa con pruebas en simulador**
+
+[English](README.md) · [Arquitectura](docs/adr/001-native-client.md) · [Pruebas](docs/evidence.md) · [Guía de estudio](docs/study.md)
+
+Un inspector guarda una medición y una foto de prueba sin conexión. Un compañero cambia la misma tarea. Al volver el servicio, la app presenta las dos versiones, pide una decisión y confirma el resultado en el servidor. Un reenvío de la misma operación recupera la respuesta sin crear otra revisión.
+
+<p>
+  <img src="docs/images/offline.png" alt="Cambio pendiente sin conexión" width="215"/>
+  <img src="docs/images/reopened.png" alt="Informe tras cerrar y volver a entrar en la app" width="215"/>
+  <img src="docs/images/compare.png" alt="Elección entre el informe guardado y el del compañero" width="215"/>
+</p>
+
+## Iniciar en el Mac
+
+Necesitas Xcode con un simulador de iOS 17 o posterior, Node 24.22.3 y npm 11. Las pruebas se realizaron con un iPhone 17 Pro simulado, iOS 27.3 y Xcode 27.3.
+
+```sh
+npm ci --ignore-scripts
+npm run demo:ios
+```
+
+El comando crea su propio simulador la primera vez. Control+C detiene la API local y apaga ese simulador sin borrar su contenido. En el próximo inicio se reutiliza. El cliente usa SwiftUI, Keychain y SQLite. El Worker de Hono guarda tareas en D1 e imágenes en R2 mediante emulación local.
+
+1. Elige **Inés Vega**. En **Account** activa **Pause sync**.
+2. En **Route**, abre **Water pump**. Selecciona **Use sample** y **Add test photo**. Pulsa el disparador, confirma la imagen y elige **Save on device**.
+3. En otra terminal ejecuta `npm run compete` para que el segundo inspector guarde un dato diferente en el mismo equipo.
+4. Reactiva la sincronización. Abre **Outbox**, compara los dos informes y confirma cuál conservar. La nueva decisión solo se aplica a la revisión que acabas de ver.
+
+## Verificar
+
+Ejecuta `npm run setup`, `npm run lint`, `npm test`, `npm run e2e`, `npm run test:core` y `npm run test:ios`. Las pruebas nativas usan su propio simulador temporal y provocan una caída real del canal de prueba. No cambian el Wi-Fi del Mac. Consulta el [flujo de sincronización](docs/sync.md) y los [resultados](docs/evidence.md).
+
+Los perfiles y el manómetro son ficticios. La cámara física, el bloqueo del dispositivo, las redes móviles reales y la publicación siguen sin probarse. La app sincroniza en primer plano y conserva un cambio pendiente por tarea. El entorno local no produjo cargos de nube. La licencia MIT se aplica al trabajo original. La revisión personal de Diego sigue pendiente.

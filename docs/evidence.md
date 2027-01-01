@@ -1,0 +1,37 @@
+# Simulator and service verification
+
+All data belongs to the synthetic demo. Hardware used for the development environment was Apple silicon on macOS. The iPhone 17 Pro was a simulator running iOS 27.3 with Xcode 27.3 and Swift 6.4.4. Node 24.22.3 and Wrangler 4.177.0 ran the loopback Worker.
+
+## Recorded sequence
+
+The [trace](../results/offline-session.json) contains observed relative offsets, API status codes and capture markers from the recorded test, without tickets, session values or device identifiers. The presentation video combines two simulator captures, omitting the operating-system launcher during relaunch. The screenshots are native XCUITest attachments.
+
+| Step | What was verified |
+| --- | --- |
+| [Sign-in](images/login.png) and [route](images/route.png) | A fictional profile obtained its four assignments |
+| [Capture](images/camera.png) and [save](images/draft.png) | The simulator’s test connection was closed before recording 50 psi and attaching a synthetic JPEG |
+| [Offline](images/offline.png) and [relaunch](images/reopened.png) | The original process was terminated. Its replacement restored the session, note, image and operation from local storage |
+| [Conflict](images/conflict.png) | A second profile saved 48 psi as revision 2. The restored channel returned HTTP 409 to the first profile’s original request |
+| [Comparison](images/compare.png) | Both revisions and notes were visible before any override. The inspector explicitly chose the local report |
+| [Confirmed](images/complete.png) and [evidence](images/evidence.png) | The operation succeeded as revision 3, the outbox cleared and the photo was still accessible |
+
+## Test gates
+
+| Suite | Result | Scope |
+| --- | ---: | --- |
+| Swift Testing | 10 passed | Durable queue, lost acknowledgements, stale and updated conflicts, account isolation, image recovery, invalid data and origin restrictions |
+| Vitest | 5 passed | Input policy, JPEG validation, digest checks and nine OpenAPI operations |
+| Playwright HTTP | 6 passed | D1 migrations, one-time login, revocation, team denials, exact R2 bytes, replays, concurrent writes and image retention |
+| XCUITest | 5 passed | Offline photo and restart, lost reply, sign-out with pending work, accessibility and changed-reading photo protection |
+
+A fresh Git archive was installed and tested using a newly created simulator and its own Worker. The Xcode result summary confirmed five tests, zero failures and no skips. FieldOps isolates two teams and allows the nominated demonstration inspectors to edit only their team’s tasks.
+
+The native [accessibility audit](https://developer.apple.com/documentation/xcuiautomation/xcuiapplication) exercised sign-in, the route and the inspection form. An early failure identified low contrast and another found a small touch target. Both were addressed. The taller form with an existing photo also exposed an unreliable keyboard tap during scrolling. The final test waits for the complete field to settle in the viewport, requires visible focus, enters a digit, confirms saving is disabled, removes the mismatched photo and verifies that the note survived.
+
+A lost-response test drops the connection only after the Worker has returned success. The retry must not advance the revision a second time. Another test signs out while offline, confirms the other team cannot see the pending change, then returns to the original account and delivers it.
+
+Type checks, Biome, Swift formatting, the local bundle and Xcode simulator builds succeeded. npm audit and OSV returned no known findings at check time across the 192 locked npm coordinates queried. The Swift implementation uses Apple frameworks and the system SQLite library.
+
+## Remaining limits
+
+The measurements establish local behavior. They do not cover real cellular handovers, a physical camera, device-lock recovery, background synchronization, a live identity provider, remote GitHub Actions, a cloud deployment or App Store distribution. Manual VoiceOver testing by a user is still valuable. The reviewer’s personal study and approval are separate from these technical checks.
