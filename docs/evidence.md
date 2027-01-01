@@ -35,3 +35,5 @@ Type checks, Biome, Swift formatting, the local bundle and Xcode simulator build
 ## Remaining limits
 
 The measurements establish local behavior. They do not cover real cellular handovers, a physical camera, device-lock recovery, background synchronization, a live identity provider, remote GitHub Actions, a cloud deployment or App Store distribution. Manual VoiceOver testing by a user is still valuable. The reviewer’s personal study and approval are separate from these technical checks.
+
+The UI suite passed again on a second temporary simulator after moving keyboard dismissal beside the inputs. The prior keyboard layout warning no longer appeared. Xcode noted that App Intents metadata extraction was skipped, as this app has no App Intents dependency. The interactive launcher was started twice in headless verification mode, using the same dedicated demo device and loading synthetic login offers both times. Stopping it released the HTTP port and left the reusable demo simulator shut down.
