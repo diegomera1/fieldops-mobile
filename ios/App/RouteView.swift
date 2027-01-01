@@ -75,8 +75,6 @@ struct RouteView: View {
                 description: Text("Select another filter or refresh your local route."))
             }
           }
-          Text("Simulated equipment and readings").font(.footnote).foregroundStyle(Color.detailInk)
-            .frame(maxWidth: .infinity).padding(.vertical, 5)
         }.padding(.horizontal, 18).padding(.top, 10).padding(.bottom, 26)
       }
       .navigationDestination(for: String.self) { id in InspectionScreen(id: id) }
@@ -87,8 +85,14 @@ struct RouteView: View {
   }
   private var routeSummary: some View {
     VStack(alignment: .leading, spacing: 12) {
-      Label("Current route", systemImage: "mappin.and.ellipse").smallHeading().foregroundStyle(
-        Color.lime)
+      HStack(alignment: .firstTextBaseline, spacing: 6) {
+        Image(systemName: "mappin.and.ellipse").accessibilityHidden(true)
+        Text("Simulated equipment and readings")
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityIdentifier("route.disclosure")
+      }
+      .font(.footnote.weight(.semibold))
+      .foregroundStyle(Color.lime)
       Text(model.account?.team ?? "Inspections")
         .font(.largeTitle.bold()).foregroundStyle(.white).accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("route.name")

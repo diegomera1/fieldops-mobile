@@ -5,7 +5,8 @@ permissions:
 jobs:
   verify:
     runs-on: macos-26
-    timeout-minutes: 20
+    # A clean hosted simulator run took over 16 minutes including compilation.
+    timeout-minutes: 30
     env:
       WRANGLER_SEND_METRICS: "false"
       WRANGLER_HIDE_BANNER: "true"

@@ -223,6 +223,17 @@ final class FieldOpsUITests: XCTestCase {
     try app.performAccessibilityAudit()
     try tap(app.buttons["signIn.ines"], in: app)
     try wait(app.buttons["task.qb-01"])
+    // The data disclaimer must stay above the content, outside the floating tab bar.
+    let disclosure = app.staticTexts["route.disclosure"]
+    let heading = app.staticTexts["route.name"]
+    let tab = app.tabBars.buttons["Route"]
+    try wait(disclosure)
+    try wait(heading)
+    try wait(tab)
+    XCTAssertEqual(disclosure.label, "Simulated equipment and readings")
+    XCTAssertTrue(app.frame.contains(disclosure.frame))
+    XCTAssertLessThanOrEqual(disclosure.frame.maxY, heading.frame.minY)
+    XCTAssertLessThan(disclosure.frame.maxY, tab.frame.minY)
     try app.performAccessibilityAudit()
     try tap(app.buttons["task.qb-01"], in: app)
     try tap(app.buttons["report.sample"], in: app)

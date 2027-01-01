@@ -38,6 +38,14 @@ The [first GitHub Actions run](https://github.com/diegomera1/fieldops-mobile/act
 
 The fix separates the asynchronous action in `InvitationButton` from the layout in `ProfileCard`. The parent still owns the session and invitation list. The route helper in the UI suite also checks the accessible name of the synthetic inspector button before tapping it. Reproduce with `npm run test:ios` after setup and compare the [latest workflow results](https://github.com/diegomera1/fieldops-mobile/actions/workflows/ci.yml).
 
+## Keeping the demo notice readable
+
+The [next hosted run](https://github.com/diegomera1/fieldops-mobile/actions/runs/53190855385/attempts/2) compiled the app. Four device-interface tests passed, including the offline conflict and lost-response cases. The native accessibility audit reported a contrast failure at “Simulated equipment and readings”. The original screenshot showed that text at the edge of the floating tab bar.
+
+The notice now appears on the dark route summary above the location, using the same high-contrast accent as the progress display. Its text can wrap. The UI test verifies its accessible label and that it is fully in the window and above both the route title and tab control. The three native accessibility audits still run with all checks enabled.
+
+The [new route screenshot](images/route.png) came from the simulator run after this change. The original video and timing trace predate the placement fix. A fresh local checkout passed all 26 tests, including the five UI tests with zero failures. The hosted workflow reports its own outcome against the public commit.
+
 ## Remaining limits
 
 The measurements establish local behavior. They do not cover real cellular handovers, a physical camera, device-lock recovery, background synchronization, a live identity provider, remote GitHub Actions, a cloud deployment or App Store distribution. Manual VoiceOver testing by a user is still valuable. The reviewer’s personal study and approval are separate from these technical checks.
