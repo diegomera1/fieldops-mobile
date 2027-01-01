@@ -238,6 +238,8 @@ final class FieldOpsUITests: XCTestCase {
     try tap(app.buttons["report.photo"], in: app)
     try tap(app.buttons["camera.capture"], in: app)
     try tap(app.buttons["camera.use"], in: app)
+    XCTAssertTrue(app.buttons["camera.use"].waitForNonExistence(timeout: 5))
+    try wait(app.images["photo.preview"])
     let field = app.textFields["report.reading"]
     try tap(field, in: app)
     field.typeText("1")

@@ -78,7 +78,8 @@ struct ReportForm: View {
   @State private var testCamera = false
   @State private var camera = false
   @State private var error: String?
-  @FocusState private var typing: Bool
+  private enum FocusField: Hashable { case reading, note }
+  @FocusState private var focus: FocusField?
 
   init(task: Inspection) {
     _task = State(initialValue: task)
@@ -131,7 +132,7 @@ struct ReportForm: View {
     .toolbar {
       ToolbarItemGroup(placement: .keyboard) {
         Spacer()
-        Button("Done") { typing = false }
+        Button("Done") { focus = nil }
       }
     }
     .fullScreenCover(isPresented: $testCamera) {
@@ -160,7 +161,7 @@ struct ReportForm: View {
         Text("Reading").font(.headline)
         Spacer()
         Button {
-          typing = false
+          focus = nil
           reading = String((task.targetLow + task.targetHigh) / 2)
           finding = .checked
           note = "Gauge clear. Test reading verified."
@@ -172,7 +173,9 @@ struct ReportForm: View {
       }
       HStack {
         TextField("0", text: $reading).font(.title2.monospacedDigit().weight(.semibold))
-          .focused($typing).keyboardType(.numberPad).accessibilityLabel("Reading in " + task.unit)
+          .focused($focus, equals: .reading).keyboardType(.numberPad).accessibilityLabel(
+            "Reading in " + task.unit
+          )
           .accessibilityIdentifier("report.reading")
           .onChange(of: reading) { _, next in
             let valid = String(next.filter { $0.isASCII && $0.isNumber }.prefix(3))
@@ -194,7 +197,7 @@ struct ReportForm: View {
       }
       Text("Notes").font(.headline).padding(.top, 3)
       TextField("Describe the inspection", text: $note, axis: .vertical)
-        .lineLimit(2...5).focused($typing)
+        .lineLimit(2...5).focused($focus, equals: .note)
         .accessibilityLabel("Inspection notes").accessibilityIdentifier("report.note")
         .padding(12).background(Color.canvas, in: RoundedRectangle(cornerRadius: 12))
     }.paper()
@@ -235,7 +238,7 @@ struct ReportForm: View {
           Color.detailInk)
       }
       Button {
-        typing = false
+        focus = nil
         guard let value = Int(reading), (0...999).contains(value) else {
           error = "Enter a reading or use the supplied sample first."
           return
@@ -255,7 +258,7 @@ struct ReportForm: View {
     }.paper()
   }
   private func save() {
-    typing = false
+    focus = nil
     guard !mismatched else { return }
     guard let number = Int(reading), (0...999).contains(number) else {
       error = "Enter a reading from 0 to 999."
