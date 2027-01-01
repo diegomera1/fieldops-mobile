@@ -37,6 +37,14 @@ To work through Xcode instead, use `npm run setup` and `npm run dev`, then open 
 
 The UI test goes further. It disconnects the simulator’s actual API route, terminates the app and launches it again before restoring connectivity. That test uses isolated ports and leaves the regular demo data untouched.
 
+## Engineering walkthrough
+
+![What survives a network outage?](docs/decision.en.svg)
+
+Start with the simulated inspector, make an offline edit and restart the app. After reconnecting, compare the pending and remote readings. A replay keeps the same identifier, while a conflicting edit requires an explicit decision. The evidence comes from an iOS simulator.
+
+[Reproduce the checks](docs/evidence.md) · [Study guide](docs/study.md) · [AI assistance](docs/AI-ASSISTANCE.md)
+
 ## Architecture
 
 ```mermaid

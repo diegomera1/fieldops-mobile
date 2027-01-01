@@ -14,6 +14,14 @@ Un inspector guarda una medición y una foto de prueba sin conexión. Un compañ
   <img src="docs/images/compare.png" alt="Elección entre el informe guardado y el del compañero" width="215"/>
 </p>
 
+## Recorrido técnico
+
+![¿Qué sobrevive a una caída de red?](docs/decision.es.svg)
+
+En el simulador, guarda una lectura sin conexión y reinicia la aplicación. Al recuperar la red, compara el dato pendiente con el remoto. Un reenvío conserva su identificador. Una modificación incompatible exige una decisión explícita.
+
+[Pruebas y resultados](docs/evidence.md) · [Guía de estudio](docs/study.md) · [Asistencia de IA](docs/AI-ASSISTANCE.md)
+
 ## Iniciar en el Mac
 
 Necesitas Xcode con un simulador de iOS 17 o posterior, Node 24.22.3 y npm 11. Las pruebas se realizaron con un iPhone 17 Pro simulado, iOS 27.3 y Xcode 27.3.
