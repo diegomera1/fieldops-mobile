@@ -21,7 +21,6 @@
     "noUncheckedIndexedAccess": true
   },
   "include": [
-    "tests",
     "e2e",
     "scripts",
     "*.ts",
