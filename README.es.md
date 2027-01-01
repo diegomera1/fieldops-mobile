@@ -2,6 +2,8 @@
 
 **In development · Aplicación nativa con pruebas en simulador**
 
+[Ver la demo local · 50 s](docs/demo.mp4) · [Subtítulos en español](docs/demo.es.vtt) · [English captions](docs/demo.en.vtt)
+
 [English](README.md) · [Arquitectura](docs/adr/001-native-client.md) · [Pruebas](docs/evidence.md) · [Guía de estudio](docs/study.md)
 
 Un inspector guarda una medición y una foto de prueba sin conexión. Un compañero cambia la misma tarea. Al volver el servicio, la app presenta las dos versiones, pide una decisión y confirma el resultado en el servidor. Un reenvío de la misma operación recupera la respuesta sin crear otra revisión.

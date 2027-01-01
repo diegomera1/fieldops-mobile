@@ -1,0 +1,26 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.300
+A fictional inspector opens a four-task route on the iPhone simulator.
+
+00:00:04.300 --> 00:00:11.900
+The test connection closes. Inés records 50 psi and captures a synthetic gauge image.
+
+00:00:11.900 --> 00:00:20.500
+SQLite keeps the note, reading, photo and operation ID in the outbox.
+
+00:00:20.500 --> 00:00:25.400
+After a cold app restart, the offline report and its photo are still available.
+
+00:00:25.400 --> 00:00:31.200
+Marco saves 48 psi. When the relay reopens the app detects a newer version.
+
+00:00:31.200 --> 00:00:37.600
+The inspector compares the two reports and explicitly chooses the local one.
+
+00:00:37.600 --> 00:00:44.000
+The Worker accepts revision three. The verified acknowledgement clears the pending change.
+
+00:00:44.000 --> 00:00:50.500
+The saved report shows 50 psi and the corresponding image. The Worker checks its digest on retrieval.
+

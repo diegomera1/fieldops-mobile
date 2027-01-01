@@ -2,6 +2,8 @@
 
 **In development · Native SwiftUI client and local Worker · Simulator evidence**
 
+[Watch the local demo · 50 s](docs/demo.mp4) · [English captions](docs/demo.en.vtt) · [Subtítulos en español](docs/demo.es.vtt)
+
 [Español](README.es.md) · [Sync contract](docs/sync.md) · [API](contract/openapi.json) · [Recorded tests](docs/evidence.md) · [Study guide](docs/study.md)
 
 A field inspector needs to record findings and an equipment photo in an area with unreliable coverage. A teammate may update the same assignment while the first device is offline. FieldOps stores the report on the phone, survives an app restart, compares conflicting versions and retries an interrupted operation without committing a second revision.

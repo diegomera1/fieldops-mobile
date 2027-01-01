@@ -1,0 +1,26 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.300
+Una inspectora abre su ruta. Un Worker local carga cuatro tareas en el simulador de iPhone.
+
+00:00:04.300 --> 00:00:11.900
+Se interrumpe la conexión. Inés registra 50 psi y captura una imagen sintética del manómetro.
+
+00:00:11.900 --> 00:00:20.500
+SQLite conserva la nota, el valor, la foto y la operación hasta recibir confirmación.
+
+00:00:20.500 --> 00:00:25.400
+La app se cerró y volvió a abrir sin acceso a la API. El informe y la imagen siguen disponibles.
+
+00:00:25.400 --> 00:00:31.200
+Marco guarda 48 psi. Al volver la conexión, el reintento automático detecta la nueva versión.
+
+00:00:31.200 --> 00:00:37.600
+La inspectora compara los dos informes y debe confirmar cuál conserva.
+
+00:00:37.600 --> 00:00:44.000
+El servidor acepta la revisión 3. La app verifica la respuesta y retira el cambio pendiente.
+
+00:00:44.000 --> 00:00:50.500
+La tarea muestra 50 psi y la foto correspondiente. El Worker verifica la huella al descargarla.
+
