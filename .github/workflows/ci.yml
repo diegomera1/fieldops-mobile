@@ -1,10 +1,19 @@
 name: FieldOps Mobile checks
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      apple_silicon:
+        description: Repeat on the standard Apple Silicon image
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   verify:
-    runs-on: macos-26
+    # Keep image selection limited to the two standard macOS 26 runners.
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.apple_silicon && 'macos-26' || 'macos-26-intel' }}
     # A clean hosted simulator run took over 16 minutes including compilation.
     timeout-minutes: 30
     env:

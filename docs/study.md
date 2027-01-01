@@ -15,6 +15,7 @@ Inés mide 50 psi en una bomba de prueba cuando la app no tiene servicio. Guarda
 
 ## Práctica personal
 
+- Ejecuta `npm run test:ios` y después `npm run test:ios -- --compact-dark`. Busca la última tarea en ambas capturas. Cambia el tamaño de letra en un simulador de prueba y explica cuándo el estado de una inspección debe pasar debajo de su ubicación.
 - Ejecuta `npm run demo:ios`. Pausa la sincronización desde la cuenta, registra una medición de prueba y guarda una foto. Desde otra terminal ejecuta `npm run compete`. Vuelve a activar la sincronización y explica cada versión antes de decidir.
 - Introduce un fallo temporal al descargar una imagen de prueba y escribe una aserción que preserve el informe confirmado. Comprueba qué ocurre con la imagen si cambia el valor medido.
 - Implementa un indicador de la última revisión confirmada en la ruta y una prueba de accesibilidad para ese nuevo texto.
@@ -23,6 +24,8 @@ Inés mide 50 psi en una bomba de prueba cuando la app no tiene servicio. Guarda
 
 ## Preguntas de depuración
 
+- El color de un aviso supera el contraste esperado y la prueba de iOS sigue fallando. ¿Cómo comprobarías si la barra de pestañas está tapando parte de ese aviso?
+- ¿Por qué es útil conservar las mismas etiquetas al cambiar la disposición con `AnyLayout`? Explica qué ocurre cuando aumenta el tamaño de texto.
 - El dispositivo indica Wi-Fi, pero la API se encuentra fuera de servicio. ¿Por qué el monitor de red no es suficiente?
 - ¿Cuál de las dos operaciones necesita otro UUID, un reintento por falta de respuesta o una decisión sobre otra revisión?
 - Si el inspector cambia de cuenta sin conexión, ¿dónde queda la tarea y quién puede volver a abrirla?

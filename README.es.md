@@ -24,7 +24,7 @@ En el simulador, guarda una lectura sin conexión y reinicia la aplicación. Al 
 
 ## Iniciar en el Mac
 
-Necesitas Xcode con un simulador de iOS 17 o posterior, Node 24.22.3 y npm 11. Las pruebas se realizaron con un iPhone 17 Pro simulado, iOS 27.3 y Xcode 27.3.
+Necesitas Xcode con un simulador de iOS 17 o posterior, Node 24.22.3 y npm 11. Las pruebas locales incluyeron un iPhone 17 Pro y un [iPhone SE de tercera generación en modo oscuro](docs/images/route-compact.png), ambos simulados con iOS 27.3 y Xcode 27.3.
 
 ```sh
 npm ci --ignore-scripts
@@ -42,4 +42,8 @@ El comando crea su propio simulador la primera vez. Control+C detiene la API loc
 
 Ejecuta `npm run setup`, `npm run lint`, `npm test`, `npm run e2e`, `npm run test:core` y `npm run test:ios`. Las pruebas nativas usan su propio simulador temporal y provocan una caída real del canal de prueba. No cambian el Wi-Fi del Mac. Consulta el [flujo de sincronización](docs/sync.md) y los [resultados](docs/evidence.md).
 
-Los perfiles y el manómetro son ficticios. La cámara física, el bloqueo del dispositivo, las redes móviles reales y la publicación siguen sin probarse. La app sincroniza en primer plano y conserva un cambio pendiente por tarea. El entorno local no produjo cargos de nube. La licencia MIT se aplica al trabajo original. La revisión personal de Diego sigue pendiente.
+Al terminar, ejecuta `npm run test:ios -- --compact-dark` para repetir las cinco pruebas de interfaz en modo oscuro con un iPhone SE de tercera generación simulado. Necesitas un entorno de simulación de iOS 17 o posterior compatible con ese modelo. Comprueba que el título de selección de perfil quede completo, que el aviso de datos simulados aparezca encima de la ruta y que la barra inferior permita llegar a la última tarea. Ejecuta las dos variantes por separado porque usan los mismos puertos.
+
+El [flujo de GitHub Actions](.github/workflows/ci.yml) usa el entorno estándar de macOS 26 con Intel. La ejecución manual permite repetir las mismas pruebas en Apple Silicon. Las dos configuraciones conservan los controles de Swift, la API y la interfaz de iOS.
+
+Los perfiles y el manómetro son ficticios. La cámara física, el bloqueo del dispositivo, las redes móviles reales y la distribución por App Store siguen sin probarse. La app sincroniza en primer plano y conserva un cambio pendiente por tarea. El entorno local no produjo cargos de nube. La licencia MIT se aplica al trabajo original. La revisión personal de Diego sigue pendiente.

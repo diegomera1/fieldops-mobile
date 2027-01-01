@@ -77,6 +77,14 @@ npm run test:ios
 
 The API tests need no browser window. The native suite creates and removes its own temporary simulator. Keep ports 6418, 6518 and 6519 free. Port 6418 serves a separate Worker. The relay on 6518 can disconnect the tested client or lose a response. The controller on 6519 is a loopback-only fixture for XCUITest. Never expose these ports publicly. Each run writes diagnostic files under `.local`. The test scheme is configured for a simulator, and the shared workflow performs no publishing.
 
+### Check the compact layout
+
+After the default suite finishes, run `npm run test:ios -- --compact-dark`. This repeats the five UI tests in dark mode on a disposable iPhone SE (3rd generation). It requires an installed iOS 17+ runtime that supports this model. If none is available, the command reports the missing prerequisite. The shared workflow uses the default simulator.
+
+Compare the [compact dark route](docs/images/route-compact.png) with the [larger route](docs/images/route.png). Check that the profile prompt fits, the simulated-data notice appears above the route name, and the last task is reachable above the floating tabs. The compact run uses the same loopback ports as the default run, so run them one at a time.
+
+The [workflow](.github/workflows/ci.yml) uses the standard macOS 26 Intel image for pushes and pull requests. In a manual run, select **Repeat on the standard Apple Silicon image** to compare the same tests on ARM64. Both choices run the full service, Swift and simulator checks with read-only repository permissions.
+
 ## Limits, privacy and costs
 
 - The accounts, readings and site names are fictional. Anyone with direct loopback access can use the local picker. Real authentication, server-side device management and remote revocation are outside this lab.

@@ -147,18 +147,35 @@ struct Equipment: View {
 
 struct JobLabel: View {
   let row: Card
+  var compact = false
+
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  private var details: AnyLayout {
+    if compact && typeSize <= .large {
+      return AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+    }
+    return AnyLayout(VStackLayout(alignment: .leading, spacing: 5))
+  }
+
   var body: some View {
-    HStack(spacing: 14) {
-      Equipment(asset: row.task.asset)
-      VStack(alignment: .leading, spacing: 5) {
+    HStack(spacing: compact ? 8 : 14) {
+      if !compact { Equipment(asset: row.task.asset) }
+      VStack(alignment: .leading, spacing: compact ? 4 : 5) {
         Text(row.task.title).font(.headline)
-        Text(row.task.asset + " · " + row.task.location).font(.subheadline).foregroundStyle(
-          Color.detailInk)
-        StatusLine(row: row)
-      }.frame(maxWidth: .infinity, alignment: .leading)
+        // Keep the same accessible elements when larger text moves the status below the location.
+        details {
+          Text(row.task.asset + " · " + row.task.location)
+            .font(.subheadline).foregroundStyle(Color.detailInk)
+            .frame(maxWidth: .infinity, alignment: .leading)
+          StatusLine(row: row)
+        }
+      }
+      .fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: .infinity, alignment: .leading)
       Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(
         Color.detailInk)
-    }.paper(12)
+    }.paper(compact ? 10 : 12)
       .contentShape(Rectangle())
       .accessibilityElement(children: .combine)
   }

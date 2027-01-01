@@ -46,8 +46,22 @@ The notice now appears on the dark route summary above the location, using the s
 
 The [new route screenshot](images/route.png) came from the simulator run after this change. The original video and timing trace predate the placement fix. A fresh local checkout passed all 26 tests, including the five UI tests with zero failures. The hosted workflow reports its own outcome against the public commit.
 
+## Checking a smaller display
+
+The iPhone SE (3rd generation) exposed two additional problems in dark mode. The native audit flagged the profile prompt as clipped and a task location lost contrast at the bottom of the screen. Extra bottom padding by itself still left an incomplete card. A first compact layout also failed the Dynamic Type check when different copies of the labels switched places.
+
+The compact route omits a decorative icon on short screens. `AnyLayout` keeps one location and one status per task while moving the status below the location at larger text sizes. A regression check scrolls to the last inspection if the tab bar would cover it. The native checks run without ignoring any issue category.
+
+On the larger simulator a scaled layout threshold caused a separate Dynamic Type failure on the route name. Increasing the system font size could switch the title to a smaller style. The viewport height now controls the header arrangement independently. The selected text style still scales with the user's preference.
+
+[See the compact route in dark mode](images/route-compact.png). Reproduce it with `npm run test:ios -- --compact-dark` on a Mac with a compatible runtime. All five UI tests passed on the simulated SE with iOS 27.3. Repeating the same tests on another screen does not change the 26-test total.
+
+## Hosted execution
+
+Two hosted attempts did not receive an ARM64 runner within the queue window. One of them was [this check](https://github.com/diegomera1/fieldops-mobile/actions/runs/53196617446). No tests ran in that attempt. The workflow now targets the [standard macOS 26 Intel image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md) by default. It can use the standard ARM64 image on manual dispatch. The two choices run identical steps.
+
 ## Remaining limits
 
-The measurements establish local behavior. They do not cover real cellular handovers, a physical camera, device-lock recovery, background synchronization, a live identity provider, remote GitHub Actions, a cloud deployment or App Store distribution. Manual VoiceOver testing by a user is still valuable. The reviewer’s personal study and approval are separate from these technical checks.
+The measurements establish local behavior. They do not cover real cellular handovers, a physical camera, device-lock recovery, background synchronization, a live identity provider, a cloud deployment or App Store distribution. Manual VoiceOver testing by a user is still valuable. The reviewer’s personal study and approval are separate from these technical checks.
 
 The UI suite passed again on a second temporary simulator after moving keyboard dismissal beside the inputs. The prior keyboard layout warning no longer appeared. Xcode noted that App Intents metadata extraction was skipped, as this app has no App Intents dependency. The interactive launcher was started twice in headless verification mode, using the same dedicated demo device and loading synthetic login offers both times. Stopping it released the HTTP port and left the reusable demo simulator shut down.

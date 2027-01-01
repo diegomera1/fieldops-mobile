@@ -59,7 +59,12 @@ struct WelcomeView: View {
               .buttonStyle(PrimaryStyle())
           }
         } else {
-          Text("Select a profile").smallHeading().foregroundStyle(Color.detailInk)
+          Text("Select a profile")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Color.detailInk)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
           ForEach(model.invitations) { entry in
             InvitationButton(invitation: entry)
           }

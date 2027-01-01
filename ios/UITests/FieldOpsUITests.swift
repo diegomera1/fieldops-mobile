@@ -219,6 +219,9 @@ final class FieldOpsUITests: XCTestCase {
     let app = application()
     app.launch()
     try wait(app.buttons["signIn.ines"])
+    let prompt = app.staticTexts["Select a profile"]
+    try wait(prompt)
+    XCTAssertTrue(app.frame.contains(prompt.frame))
     continueAfterFailure = true
     try app.performAccessibilityAudit()
     try tap(app.buttons["signIn.ines"], in: app)
@@ -235,6 +238,14 @@ final class FieldOpsUITests: XCTestCase {
     XCTAssertLessThanOrEqual(disclosure.frame.maxY, heading.frame.minY)
     XCTAssertLessThan(disclosure.frame.maxY, tab.frame.minY)
     try app.performAccessibilityAudit()
+    let lastJob = app.buttons["task.qb-04"]
+    try wait(lastJob)
+    if !lastJob.isHittable || lastJob.frame.maxY > tab.frame.minY {
+      app.swipeUp()
+      XCTAssertTrue(lastJob.isHittable)
+      XCTAssertLessThanOrEqual(lastJob.frame.maxY, tab.frame.minY)
+      app.swipeDown()
+    }
     try tap(app.buttons["task.qb-01"], in: app)
     try tap(app.buttons["report.sample"], in: app)
     try app.performAccessibilityAudit()

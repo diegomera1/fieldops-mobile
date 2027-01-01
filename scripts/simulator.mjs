@@ -2,6 +2,8 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
 const demo = process.argv.includes('--demo')
+const compactDark = process.argv.includes('--compact-dark')
+if (demo && compactDark) throw Error('Compact checks require a new disposable simulator')
 const saved = '.local/demo-device.json'
 if (demo && existsSync(saved)) {
   const previous = JSON.parse(readFileSync(saved, 'utf8'))
@@ -27,15 +29,21 @@ const data = JSON.parse(
 const choices = data.runtimes
   .filter((r) => r.isAvailable && r.name.startsWith('iOS ') && Number.parseInt(r.version, 10) >= 17)
   .sort((a, b) => b.version.localeCompare(a.version, 'en', { numeric: true }))
-const runtime = choices[0]
+const compactName = 'iPhone SE (3rd generation)'
+const runtime = compactDark
+  ? choices.find((r) => r.supportedDeviceTypes.some((d) => d.name === compactName))
+  : choices[0]
+if (compactDark && !runtime)
+  throw Error(`Install an iOS 17+ simulator runtime supporting ${compactName}`)
 if (!runtime) throw Error('An installed iOS simulator runtime (17+) is required')
 const devices = runtime.supportedDeviceTypes.filter(
   (d) => d.productFamily === 'iPhone' || d.name.startsWith('iPhone '),
 )
-const device =
-  ['iPhone 17 Pro', 'iPhone 16 Pro', 'iPhone 15 Pro']
-    .map((name) => devices.find((d) => d.name === name))
-    .find(Boolean) ?? devices[0]
+const device = compactDark
+  ? devices.find((d) => d.name === compactName)
+  : (['iPhone 17 Pro', 'iPhone 16 Pro', 'iPhone 15 Pro']
+      .map((name) => devices.find((d) => d.name === name))
+      .find(Boolean) ?? devices[0])
 if (!device) throw Error('No compatible iPhone simulator type')
 const name = (demo ? 'FieldOps Demo ' : 'FieldOps local test ') + Date.now()
 const id = execFileSync('xcrun', ['simctl', 'create', name, device.identifier, runtime.identifier], {

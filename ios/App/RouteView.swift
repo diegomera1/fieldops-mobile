@@ -3,6 +3,9 @@ import SwiftUI
 struct RouteView: View {
   @EnvironmentObject private var model: Workspace
   @State private var filter = 0
+  // A larger text preference must never switch the title to a smaller font style.
+  // The viewport chooses the header layout. Dynamic Type scales the chosen style.
+  private let preferredHeight: CGFloat = 690
   var filtered: [Card] {
     model.cards.filter { card in
       switch filter {
@@ -14,77 +17,86 @@ struct RouteView: View {
   }
   var body: some View {
     NavigationStack {
-      ScrollView {
-        VStack(alignment: .leading, spacing: 12) {
-          HStack {
-            Emblem()
-            Text("FieldOps").font(.title3.bold())
-            Spacer()
-            ConnectionPill(connection: model.connection)
-          }
-          routeSummary
-          if let note = model.message { Notice(detail: note) }
-          if !model.outbox.isEmpty {
-            Button {
-              model.selectedTab = 1
-            } label: {
-              HStack {
-                Image(systemName: model.conflicts.isEmpty ? "tray" : "arrow.triangle.branch")
-                Text(
-                  model.conflicts.isEmpty
-                    ? "\(model.outbox.count) saved on this device"
-                    : "Compare changes before syncing"
-                )
-                .font(.subheadline.weight(.semibold)).multilineTextAlignment(.leading)
-                Spacer()
-                Image(systemName: "chevron.right")
-              }.padding(14)
-                .foregroundStyle(model.conflicts.isEmpty ? Color.action : Color.caution)
-                .background(
-                  (model.conflicts.isEmpty ? Color.action : Color.caution).opacity(0.09),
-                  in: RoundedRectangle(cornerRadius: 14))
-            }.accessibilityIdentifier("route.outbox")
-          }
-          HStack {
-            Text("Inspections").font(.title2.bold()).accessibilityAddTraits(.isHeader)
-            Spacer()
-            Button {
-              Task { await model.refresh() }
-            } label: {
-              Image(systemName: "arrow.clockwise").font(.headline).frame(width: 44, height: 44)
-            }.disabled(model.busy || model.paused).accessibilityLabel("Sync now")
-              .accessibilityIdentifier("route.sync")
-          }
-          Picker("Inspection filter", selection: $filter) {
-            Text("All").tag(0)
-            Text("Open").tag(1)
-            Text("Reported").tag(2)
-          }.pickerStyle(.segmented)
-          VStack(spacing: 10) {
-            ForEach(filtered) { row in
-              NavigationLink(value: row.id) { JobLabel(row: row) }
-                .buttonStyle(.plain).accessibilityIdentifier("task." + row.id)
-            }
-          }
-          if filtered.isEmpty {
-            if model.busy {
-              ProgressView("Loading route…")
-            } else {
-              ContentUnavailableView(
-                "No matching inspections", systemImage: "checklist",
-                description: Text("Select another filter or refresh your local route."))
-            }
-          }
-        }.padding(.horizontal, 18).padding(.top, 10).padding(.bottom, 26)
+      GeometryReader { bounds in
+        routeList(compact: bounds.size.height < preferredHeight)
       }
       .navigationDestination(for: String.self) { id in InspectionScreen(id: id) }
       .toolbar(.hidden, for: .navigationBar)
       .background(Color.canvas.ignoresSafeArea())
-      .refreshable { await model.refresh() }
     }
   }
-  private var routeSummary: some View {
-    VStack(alignment: .leading, spacing: 12) {
+
+  private func routeList(compact: Bool) -> some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: compact ? 8 : 12) {
+        HStack {
+          Emblem()
+          Text("FieldOps").font(.title3.bold())
+          Spacer()
+          ConnectionPill(connection: model.connection)
+        }
+        routeSummary(compact: compact)
+        if let note = model.message { Notice(detail: note) }
+        if !model.outbox.isEmpty {
+          Button {
+            model.selectedTab = 1
+          } label: {
+            HStack {
+              Image(systemName: model.conflicts.isEmpty ? "tray" : "arrow.triangle.branch")
+              Text(
+                model.conflicts.isEmpty
+                  ? "\(model.outbox.count) saved on this device"
+                  : "Compare changes before syncing"
+              )
+              .font(.subheadline.weight(.semibold)).multilineTextAlignment(.leading)
+              Spacer()
+              Image(systemName: "chevron.right")
+            }.padding(14)
+              .foregroundStyle(model.conflicts.isEmpty ? Color.action : Color.caution)
+              .background(
+                (model.conflicts.isEmpty ? Color.action : Color.caution).opacity(0.09),
+                in: RoundedRectangle(cornerRadius: 14))
+          }.accessibilityIdentifier("route.outbox")
+        }
+        HStack {
+          Text("Inspections").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+          Spacer()
+          Button {
+            Task { await model.refresh() }
+          } label: {
+            Image(systemName: "arrow.clockwise").font(.headline).frame(width: 44, height: 44)
+          }.disabled(model.busy || model.paused).accessibilityLabel("Sync now")
+            .accessibilityIdentifier("route.sync")
+        }
+        Picker("Inspection filter", selection: $filter) {
+          Text("All").tag(0)
+          Text("Open").tag(1)
+          Text("Reported").tag(2)
+        }.pickerStyle(.segmented)
+        VStack(spacing: compact ? 8 : 10) {
+          ForEach(filtered) { row in
+            NavigationLink(value: row.id) { JobLabel(row: row, compact: compact) }
+              .buttonStyle(.plain).accessibilityIdentifier("task." + row.id)
+          }
+        }
+        if filtered.isEmpty {
+          if model.busy {
+            ProgressView("Loading route…")
+          } else {
+            ContentUnavailableView(
+              "No matching inspections", systemImage: "checklist",
+              description: Text("Select another filter or refresh your local route."))
+          }
+        }
+      }.padding(.horizontal, 18).padding(.top, compact ? 6 : 10).padding(.bottom, 20)
+    }
+    // End the scroll viewport above the floating tabs on compact displays.
+    .clipped()
+    .padding(.bottom, 8)
+    .refreshable { await model.refresh() }
+  }
+  private func routeSummary(compact: Bool) -> some View {
+    VStack(alignment: .leading, spacing: compact ? 6 : 12) {
       HStack(alignment: .firstTextBaseline, spacing: 6) {
         Image(systemName: "mappin.and.ellipse").accessibilityHidden(true)
         Text("Simulated equipment and readings")
@@ -94,7 +106,8 @@ struct RouteView: View {
       .font(.footnote.weight(.semibold))
       .foregroundStyle(Color.lime)
       Text(model.account?.team ?? "Inspections")
-        .font(.largeTitle.bold()).foregroundStyle(.white).accessibilityAddTraits(.isHeader)
+        .font(compact ? .title2.bold() : .largeTitle.bold())
+        .foregroundStyle(.white).accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("route.name")
       VStack(alignment: .leading, spacing: 10) {
         HStack {
@@ -112,7 +125,7 @@ struct RouteView: View {
         }.accessibilityHidden(true)
       }
     }.frame(maxWidth: .infinity, alignment: .leading)
-      .padding(18)
+      .padding(compact ? 12 : 18)
       .background(alignment: .trailing) {
         ZStack {
           Color.pine
