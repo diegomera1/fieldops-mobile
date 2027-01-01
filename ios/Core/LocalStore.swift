@@ -95,11 +95,14 @@ final class LocalStore {
 
   func enqueue(id: String, edit: Edit) throws {
     try db.transaction {
-      guard let stored = try task(id), stored.revision == edit.baseRevision, try queued(id) == nil
+      guard let stored = try task(id), stored.revision >= edit.baseRevision, try queued(id) == nil
       else {
         throw FieldError.changed
       }
-      try save(Pending(taskID: id, edit: edit))
+      // A pull may finish while the user is editing the previous version.
+      // Keep the exact draft and go directly to an explicit comparison.
+      let newer = stored.revision > edit.baseRevision ? stored : nil
+      try save(Pending(taskID: id, edit: edit, conflict: newer))
     }
   }
 

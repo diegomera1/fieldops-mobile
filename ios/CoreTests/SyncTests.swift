@@ -100,6 +100,22 @@ private func update(_ value: Int = 54) throws -> Edit {
 
 @MainActor
 struct SyncTests {
+  @Test func pullDuringEditingPreservesDraftForComparison() async throws {
+    let t = try TestStore()
+    defer { try? t.close() }
+    let service = SimulatedService()
+    let sync = try await t.seed(service)
+    let edit = try update()
+    await service.replace(record(2, note: "Saved by a teammate", value: 47))
+    _ = try await sync.run(login())
+    try sync.store.enqueue(id: "qb-01", edit: edit)
+    _ = try await sync.run(login())
+    let queued = try #require(try sync.store.pending().first)
+    #expect(queued.edit.note == "Checked dial.")
+    #expect(queued.conflict?.revision == 2)
+    #expect(queued.attempts == 0)
+    #expect(await service.attempts.isEmpty)
+  }
   @Test func networkLossSurvivesReopening() async throws {
     let t = try TestStore()
     defer { try? t.close() }
