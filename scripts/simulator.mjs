@@ -1,4 +1,25 @@
 import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+
+const demo = process.argv.includes('--demo')
+const saved = '.local/demo-device.json'
+if (demo && existsSync(saved)) {
+  const previous = JSON.parse(readFileSync(saved, 'utf8'))
+  const ledger = JSON.parse(
+    execFileSync('xcrun', ['simctl', 'list', '-j', 'devices', 'available'], { encoding: 'utf8' }),
+  )
+  const match = Object.values(ledger.devices)
+    .flat()
+    .find(
+      (d) => d.udid === previous.id && d.name === previous.name && /^FieldOps Demo [0-9]+$/.test(d.name),
+    )
+  if (!match)
+    throw Error(
+      'The dedicated simulator is no longer available. Preserve .local/demo-device.json before creating a new demo.',
+    )
+  console.log(match.udid)
+  process.exit(0)
+}
 
 const data = JSON.parse(
   execFileSync('xcrun', ['simctl', 'list', '--json', 'runtimes'], { encoding: 'utf8' }),
@@ -16,10 +37,10 @@ const device =
     .map((name) => devices.find((d) => d.name === name))
     .find(Boolean) ?? devices[0]
 if (!device) throw Error('No compatible iPhone simulator type')
-const id = execFileSync(
-  'xcrun',
-  ['simctl', 'create', `FieldOps local test ${Date.now()}`, device.identifier, runtime.identifier],
-  { encoding: 'utf8' },
-).trim()
+const name = (demo ? 'FieldOps Demo ' : 'FieldOps local test ') + Date.now()
+const id = execFileSync('xcrun', ['simctl', 'create', name, device.identifier, runtime.identifier], {
+  encoding: 'utf8',
+}).trim()
 if (!/^[0-9A-Fa-f-]{36}$/.test(id)) throw Error('Invalid simulator identifier')
+if (demo) writeFileSync(saved, JSON.stringify({ id, name }), { flag: 'wx', mode: 0o600 })
 console.log(id)

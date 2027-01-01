@@ -17,6 +17,7 @@
     "e2e": "npm run build && playwright test",
     "test:core": "swift test --package-path ios",
     "test:ios": "bash scripts/ios-ci.sh",
+    "demo:ios": "bash scripts/demo-ios.sh",
     "compete": "node scripts/second.mjs"
   },
   "dependencies": {
