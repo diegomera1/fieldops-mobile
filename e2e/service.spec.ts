@@ -140,3 +140,19 @@ test('invalid inputs do not change the record or add photo entries', async ({ re
     (await c.put(path, { headers, data: { ...change(), note: 'z'.repeat(670000) } })).status(),
   ).toBe(413)
 })
+
+test('an older photo is retained on an unchanged value and never reassigned to a new reading', async ({
+  request: c,
+}) => {
+  const headers = await login(c)
+  const path = `${base}qb-04`
+  const data = { ...change(), reading: 99, photo }
+  expect((await c.put(path, { headers, data })).status()).toBe(200)
+  const same = await c.put(path, { headers, data: { ...change(2), reading: 99 } })
+  expect((await same.json()).task.digest).toBe(photo.digest)
+  const changed = await c.put(path, { headers, data: { ...change(3), reading: 97 } })
+  expect((await changed.json()).task.digest).toBeNull()
+  expect((await c.get(`${path}/photo/${photo.digest}`, { headers })).status()).toBe(404)
+  const original = await c.put(path, { headers, data })
+  expect((await original.json()).task.digest).toBe(photo.digest)
+})

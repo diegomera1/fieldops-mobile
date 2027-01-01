@@ -74,6 +74,7 @@ struct ReportForm: View {
   @State private var note: String
   @State private var finding: Finding
   @State private var photo: Data?
+  @State private var capturedReading: Int?
   @State private var testCamera = false
   @State private var camera = false
   @State private var error: String?
@@ -85,7 +86,10 @@ struct ReportForm: View {
     _note = State(initialValue: task.note)
     _finding = State(initialValue: task.result == .attention ? .attention : .checked)
   }
-  var image: Data? { photo ?? task.digest.flatMap { model.images[$0] } }
+  var image: Data? {
+    photo ?? (task.reading == Int(reading) ? task.digest.flatMap { model.images[$0] } : nil)
+  }
+  var mismatched: Bool { photo != nil && capturedReading != Int(reading) }
   var outside: Bool { Int(reading).map { !task.interval.contains($0) } ?? false }
 
   var body: some View {
@@ -116,6 +120,7 @@ struct ReportForm: View {
           Label("Save on device", systemImage: "tray.and.arrow.down.fill")
         }.buttonStyle(PrimaryStyle())
           .accessibilityIdentifier("report.save")
+          .disabled(mismatched)
         Text("Saved to this profile first. Sync runs when the service is available.").font(
           .footnote
         ).foregroundStyle(Color.detailInk)
@@ -132,6 +137,7 @@ struct ReportForm: View {
     .fullScreenCover(isPresented: $testCamera) {
       TestCameraView(image: DemoCamera.render(task, reading: Int(reading) ?? 0)) { bytes in
         photo = bytes
+        capturedReading = Int(reading)
         error = nil
       }
     }
@@ -141,6 +147,7 @@ struct ReportForm: View {
         if let image {
           do {
             photo = try DemoCamera.jpeg(image)
+            capturedReading = Int(reading)
             error = nil
           } catch { self.error = Workspace.explain(error) }
         }
@@ -201,16 +208,28 @@ struct ReportForm: View {
         if photo != nil {
           Button {
             photo = nil
+            capturedReading = nil
           } label: {
             Text("Remove").font(.subheadline).frame(minWidth: 44, minHeight: 44).contentShape(
               Rectangle())
-          }
+          }.accessibilityIdentifier("report.remove")
         }
+      }
+      if mismatched {
+        Notice(
+          detail: "The reading changed after capture. Retake or remove the photo before saving."
+        )
+        .accessibilityIdentifier("photo.mismatch")
       }
       if let image {
         PhotoThumb(data: image)
         Text(photo == nil ? "Previously synced photo" : "Saved with this report after you confirm")
           .font(.caption).foregroundStyle(Color.detailInk)
+      } else if task.digest != nil && task.reading != Int(reading) {
+        Text(
+          "The previous photo belongs to a different reading. Capture a new one to attach evidence."
+        )
+        .font(.footnote).foregroundStyle(Color.detailInk)
       } else if task.digest != nil {
         Text("The original photo is still on the server.").font(.footnote).foregroundStyle(
           Color.detailInk)
@@ -237,6 +256,7 @@ struct ReportForm: View {
   }
   private func save() {
     typing = false
+    guard !mismatched else { return }
     guard let number = Int(reading), (0...999).contains(number) else {
       error = "Enter a reading from 0 to 999."
       return

@@ -137,7 +137,9 @@ struct Card: Identifiable, Equatable, Sendable {
   var result: Finding { pending?.edit.result ?? task.result }
   var reading: Int? { pending?.edit.reading ?? task.reading }
   var note: String { pending?.edit.note ?? task.note }
-  var digest: String? { pending?.edit.photo?.digest ?? task.digest }
+  var digest: String? {
+    pending?.edit.photo?.digest ?? (reading == task.reading ? task.digest : nil)
+  }
   var conflicted: Bool { pending?.conflict != nil }
 }
 

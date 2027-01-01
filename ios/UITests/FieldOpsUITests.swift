@@ -227,4 +227,26 @@ final class FieldOpsUITests: XCTestCase {
     try tap(app.buttons["report.sample"], in: app)
     try app.performAccessibilityAudit()
   }
+
+  @MainActor
+  func test05ChangedValueRequiresFreshEvidence() async throws {
+    try await control("connect")
+    let app = application()
+    try await route(app)
+    try tap(app.buttons["task.qb-01"], in: app)
+    try tap(app.buttons["report.sample"], in: app)
+    try tap(app.buttons["report.photo"], in: app)
+    try tap(app.buttons["camera.capture"], in: app)
+    try tap(app.buttons["camera.use"], in: app)
+    let field = app.textFields["report.reading"]
+    try tap(field, in: app)
+    field.typeText("1")
+    if app.buttons["Done"].exists { app.buttons["Done"].tap() }
+    try wait(app.descendants(matching: .any)["photo.mismatch"])
+    XCTAssertFalse(app.buttons["report.save"].isEnabled)
+    try tap(app.buttons["report.remove"], in: app)
+    XCTAssertTrue(app.buttons["report.save"].isEnabled)
+    let note = app.descendants(matching: .any)["report.note"]
+    XCTAssertEqual(note.value as? String, "Gauge clear. Test reading verified.")
+  }
 }

@@ -68,7 +68,7 @@ export async function update(c: RequestContext) {
     })
   }
   const result = await c.env.DB.prepare(`UPDATE inspections SET revision=revision+1,
-    result=?,reading=?,note=?,digest=COALESCE(?,digest),author=?,modified=?,operation=?,fingerprint=?
+    result=?,reading=?,note=?,digest=COALESCE(?,CASE WHEN reading=? THEN digest END),author=?,modified=?,operation=?,fingerprint=?
     WHERE id=? AND team=? AND revision=? AND NOT EXISTS (
        SELECT 1 FROM operations WHERE profile_id=? AND key=?
     ) RETURNING revision`)
@@ -77,6 +77,7 @@ export async function update(c: RequestContext) {
       op.reading,
       op.note,
       op.photo?.digest ?? null,
+      op.reading,
       user.id,
       Date.now(),
       op.operation,
