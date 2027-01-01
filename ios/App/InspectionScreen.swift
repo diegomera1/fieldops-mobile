@@ -95,13 +95,14 @@ struct ReportForm: View {
           Equipment(asset: task.asset)
           VStack(alignment: .leading, spacing: 5) {
             Text(task.title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-            Text(task.asset + " · " + task.location).font(.subheadline).foregroundStyle(.secondary)
+            Text(task.asset + " · " + task.location).font(.subheadline).foregroundStyle(
+              Color.detailInk)
           }
           Spacer()
         }
         HStack {
           Text("Team version \(task.revision)").font(.footnote.weight(.semibold)).foregroundStyle(
-            .secondary)
+            Color.detailInk)
           Spacer()
           ConnectionPill(connection: model.connection)
         }
@@ -117,7 +118,7 @@ struct ReportForm: View {
           .accessibilityIdentifier("report.save")
         Text("Saved to this profile first. Sync runs when the service is available.").font(
           .footnote
-        ).foregroundStyle(.secondary)
+        ).foregroundStyle(Color.detailInk)
           .frame(maxWidth: .infinity)
       }.padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 40)
     }
@@ -151,13 +152,16 @@ struct ReportForm: View {
       HStack {
         Text("Reading").font(.headline)
         Spacer()
-        Button("Use sample") {
+        Button {
           typing = false
           reading = String((task.targetLow + task.targetHigh) / 2)
           finding = .checked
           note = "Gauge clear. Test reading verified."
           error = nil
-        }.font(.subheadline.weight(.semibold)).accessibilityIdentifier("report.sample")
+        } label: {
+          Text("Use sample").font(.subheadline.weight(.semibold))
+            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+        }.accessibilityIdentifier("report.sample")
       }
       HStack {
         TextField("0", text: $reading).font(.title2.monospacedDigit().weight(.semibold))
@@ -169,10 +173,10 @@ struct ReportForm: View {
             if let n = Int(valid), !task.interval.contains(n) { finding = .attention }
           }
         Spacer()
-        Text(task.unit).font(.headline).foregroundStyle(.secondary)
+        Text(task.unit).font(.headline).foregroundStyle(Color.detailInk)
       }.padding(12).background(Color.canvas, in: RoundedRectangle(cornerRadius: 12))
       Text("Sample range \(task.targetLow)–\(task.targetHigh) \(task.unit)")
-        .font(.caption).foregroundStyle(outside ? Color.caution : Color.secondary)
+        .font(.caption).foregroundStyle(outside ? Color.caution : Color.detailInk)
       Picker("Finding", selection: $finding) {
         Text("Checked").tag(Finding.checked)
         Text("Attention").tag(Finding.attention)
@@ -194,15 +198,22 @@ struct ReportForm: View {
       HStack {
         Text("Photo evidence").font(.headline)
         Spacer()
-        if photo != nil { Button("Remove") { photo = nil }.font(.subheadline) }
+        if photo != nil {
+          Button {
+            photo = nil
+          } label: {
+            Text("Remove").font(.subheadline).frame(minWidth: 44, minHeight: 44).contentShape(
+              Rectangle())
+          }
+        }
       }
       if let image {
         PhotoThumb(data: image)
         Text(photo == nil ? "Previously synced photo" : "Saved with this report after you confirm")
-          .font(.caption).foregroundStyle(.secondary)
+          .font(.caption).foregroundStyle(Color.detailInk)
       } else if task.digest != nil {
         Text("The original photo is still on the server.").font(.footnote).foregroundStyle(
-          .secondary)
+          Color.detailInk)
       }
       Button {
         typing = false
@@ -215,11 +226,13 @@ struct ReportForm: View {
         Label(image == nil ? "Add test photo" : "Retake test photo", systemImage: "camera.fill")
           .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 34)
       }.buttonStyle(.bordered).accessibilityIdentifier("report.photo")
-      if UIImagePickerController.isSourceTypeAvailable(.camera) {
-        Button("Use camera for an authorized test") { camera = true }.font(
-          .footnote.weight(.semibold)
-        ).padding(.vertical, 8)
-      }
+      #if !targetEnvironment(simulator)
+        if UIImagePickerController.isSourceTypeAvailable(.camera) {
+          Button("Use camera for an authorized test") { camera = true }.font(
+            .footnote.weight(.semibold)
+          ).padding(.vertical, 8)
+        }
+      #endif
     }.paper()
   }
   private func save() {
@@ -248,7 +261,7 @@ struct ReportSummary: View {
       HStack {
         Text(title).font(.headline)
         Spacer()
-        Text("v\(version)").font(.caption.monospaced()).foregroundStyle(.secondary)
+        Text("v\(version)").font(.caption.monospaced()).foregroundStyle(Color.detailInk)
       }
       HStack {
         Text((reading.map(String.init) ?? "—") + " " + unit).font(.title2.bold())
@@ -297,7 +310,7 @@ struct ConflictView: View {
             .frame(maxWidth: .infinity).accessibilityIdentifier("compare.theirs")
           Text(
             "Your choice applies only to the version shown. If another edit arrives, review again."
-          ).font(.footnote).foregroundStyle(.secondary)
+          ).font(.footnote).foregroundStyle(Color.detailInk)
         }.padding(18)
       }
     }.confirmationDialog("Confirm your choice", isPresented: $confirm, titleVisibility: .visible) {

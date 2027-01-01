@@ -95,8 +95,8 @@ enum DemoCamera {
         red)
       circle(cx, cy, 21, ink)
       circle(cx, cy, 9, metal)
-      plate(255, 395, 170, 57, 9, ink)
-      text(String(reading) + " " + task.unit, 340, 406, 27, paper)
+      plate(255, 418, 170, 49, 9, ink)
+      text(String(reading) + " " + task.unit, 340, 426, 25, paper)
       text("SYNTHETIC FIXTURE", 480, 537, 18, paper)
     }
   }
@@ -184,7 +184,11 @@ struct TestCameraView: View {
   var body: some View {
     VStack(spacing: 22) {
       HStack {
-        Button("Cancel") { dismiss() }.accessibilityIdentifier("camera.cancel")
+        Button {
+          dismiss()
+        } label: {
+          Text("Cancel").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+        }.accessibilityIdentifier("camera.cancel")
         Spacer()
         Label("Test camera", systemImage: "camera.fill").font(.headline)
       }.foregroundStyle(.white)
@@ -201,7 +205,11 @@ struct TestCameraView: View {
       Spacer()
       if let captured {
         HStack {
-          Button("Retake") { self.captured = nil }.foregroundStyle(.white)
+          Button {
+            self.captured = nil
+          } label: {
+            Text("Retake").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+          }.foregroundStyle(.white)
           Spacer()
           Button("Use photo") {
             save(captured)

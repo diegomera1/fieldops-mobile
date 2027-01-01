@@ -1,6 +1,12 @@
 import SwiftUI
 
 extension Color {
+  static let detailInk = Color(
+    uiColor: UIColor { theme in
+      theme.userInterfaceStyle == .dark
+        ? UIColor(red: 0.76, green: 0.83, blue: 0.81, alpha: 1)
+        : UIColor(red: 0.285, green: 0.355, blue: 0.345, alpha: 1)
+    })
   static let pine = Color(red: 0.035, green: 0.225, blue: 0.198)
   static let lime = Color(red: 0.79, green: 0.95, blue: 0.59)
   static let action = Color(
@@ -110,7 +116,7 @@ struct StatusLine: View {
   }
   var tint: Color {
     if row.conflicted || row.pending?.reason != nil || row.result == .attention { return .caution }
-    if row.result == .scheduled { return .secondary }
+    if row.result == .scheduled { return .detailInk }
     return .action
   }
   var body: some View {
@@ -147,11 +153,11 @@ struct JobLabel: View {
       VStack(alignment: .leading, spacing: 5) {
         Text(row.task.title).font(.headline)
         Text(row.task.asset + " · " + row.task.location).font(.subheadline).foregroundStyle(
-          .secondary)
+          Color.detailInk)
         StatusLine(row: row)
       }.frame(maxWidth: .infinity, alignment: .leading)
       Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(
-        .secondary)
+        Color.detailInk)
     }.paper(12)
       .contentShape(Rectangle())
       .accessibilityElement(children: .combine)

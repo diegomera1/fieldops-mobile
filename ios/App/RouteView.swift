@@ -75,7 +75,7 @@ struct RouteView: View {
                 description: Text("Select another filter or refresh your local route."))
             }
           }
-          Text("Simulated equipment and readings").font(.footnote).foregroundStyle(.secondary)
+          Text("Simulated equipment and readings").font(.footnote).foregroundStyle(Color.detailInk)
             .frame(maxWidth: .infinity).padding(.vertical, 5)
         }.padding(.horizontal, 18).padding(.top, 10).padding(.bottom, 26)
       }
@@ -150,10 +150,10 @@ struct OutboxView: View {
               Text("No pending reports").font(.title3.bold()).accessibilityIdentifier(
                 "outbox.empty")
               Text("Saved changes will appear here until the server accepts them.").font(.body)
-                .foregroundStyle(.secondary).multilineTextAlignment(.center)
+                .foregroundStyle(Color.detailInk).multilineTextAlignment(.center)
             }.frame(maxWidth: .infinity).paper(24)
           } else {
-            Text("Saved on this device").smallHeading().foregroundStyle(.secondary)
+            Text("Saved on this device").smallHeading().foregroundStyle(Color.detailInk)
             ForEach(model.outbox) { row in
               NavigationLink(value: row.id) {
                 VStack(alignment: .leading, spacing: 13) {
@@ -163,7 +163,7 @@ struct OutboxView: View {
                       StatusLine(row: row)
                     }
                     Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                    Image(systemName: "chevron.right").foregroundStyle(Color.detailInk)
                   }
                   Text(row.note).font(.body)
                   HStack {
@@ -179,7 +179,7 @@ struct OutboxView: View {
                       ? "Your saved report differs from the team’s latest revision."
                       : "Version \(row.pending?.edit.baseRevision ?? 1) · \(row.pending?.attempts ?? 0) delivery attempts"
                   )
-                  .font(.footnote).foregroundStyle(.secondary)
+                  .font(.footnote).foregroundStyle(Color.detailInk)
                 }.frame(maxWidth: .infinity, alignment: .leading).paper()
               }.buttonStyle(.plain).accessibilityIdentifier("pending." + row.id)
             }
@@ -188,7 +188,7 @@ struct OutboxView: View {
             "One change per task can wait for a response. The app retries when the service returns while FieldOps is open.",
             systemImage: "lock.shield"
           )
-          .font(.footnote).foregroundStyle(.secondary)
+          .font(.footnote).foregroundStyle(Color.detailInk)
         }.padding(18)
       }.background(Color.canvas.ignoresSafeArea())
         .navigationTitle("Outbox")
@@ -208,7 +208,7 @@ struct AccountView: View {
           if let person = model.account {
             VStack(alignment: .leading, spacing: 5) {
               Text(person.name).font(.title2.bold())
-              Text(person.title + " · " + person.team).foregroundStyle(.secondary)
+              Text(person.title + " · " + person.team).foregroundStyle(Color.detailInk)
               Text("Fictional profile").foregroundStyle(Color.action).font(
                 .footnote.weight(.semibold))
             }.frame(maxWidth: .infinity, alignment: .leading).paper()
@@ -231,7 +231,7 @@ struct AccountView: View {
             Text(
               "Use this switch to practice offline work. On resume, FieldOps checks the team’s latest revisions."
             )
-            .font(.footnote).foregroundStyle(.secondary)
+            .font(.footnote).foregroundStyle(Color.detailInk)
           }.paper()
           VStack(alignment: .leading, spacing: 10) {
             Label("About this demo", systemImage: "info.circle").font(.headline)
@@ -241,7 +241,7 @@ struct AccountView: View {
             Text(
               "The session is stored in Keychain. Each profile has a separate local database. Signing out keeps its saved reports on this device."
             )
-          }.foregroundStyle(.secondary).font(.subheadline).paper()
+          }.foregroundStyle(Color.detailInk).font(.subheadline).paper()
           Button("Sign out") { confirm = true }.buttonStyle(PrimaryStyle()).disabled(model.busy)
             .accessibilityIdentifier("account.signOut")
         }.padding(18)

@@ -45,14 +45,14 @@ struct WelcomeView: View {
           Emblem(side: 46)
           Text("FieldOps").font(.title2.bold())
           Spacer()
-          Text("Local demo").font(.caption.weight(.medium)).foregroundStyle(.secondary)
+          Text("Local demo").font(.caption.weight(.medium)).foregroundStyle(Color.detailInk)
         }
         VStack(alignment: .leading, spacing: 11) {
           Text("Inspection route").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
           Text(
             "Sign in with a fictional profile. Save findings and photos even when the service is offline."
           )
-          .font(.body).foregroundStyle(.secondary)
+          .font(.body).foregroundStyle(Color.detailInk)
         }.padding(.top, 16)
         if let message = model.message { Notice(detail: message) }
         if model.invitations.isEmpty {
@@ -63,7 +63,7 @@ struct WelcomeView: View {
               .buttonStyle(PrimaryStyle())
           }
         } else {
-          Text("Select a profile").smallHeading().foregroundStyle(.secondary)
+          Text("Select a profile").smallHeading().foregroundStyle(Color.detailInk)
           ForEach(model.invitations) { entry in
             Button {
               Task { await model.signIn(entry) }
@@ -75,7 +75,7 @@ struct WelcomeView: View {
                 VStack(alignment: .leading, spacing: 4) {
                   Text(entry.profile.name).font(.headline)
                   Text(entry.profile.title + " · " + entry.profile.team).font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.detailInk)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 if model.signingIn == entry.id {
                   ProgressView()
@@ -92,7 +92,7 @@ struct WelcomeView: View {
         Label(
           "Synthetic tasks only. Your session stays on this device.", systemImage: "lock.shield"
         )
-        .foregroundStyle(.secondary).font(.footnote).padding(.vertical, 5)
+        .foregroundStyle(Color.detailInk).font(.footnote).padding(.vertical, 5)
       }.padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 35)
     }.background(Color.canvas.ignoresSafeArea())
   }

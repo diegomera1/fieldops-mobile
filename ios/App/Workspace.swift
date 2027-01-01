@@ -38,7 +38,7 @@ final class Workspace: ObservableObject {
   private var failures = 0
   private var active = true
   private var timer: Task<Void, Never>?
-  private var offlineSince: Date?
+  private let connectionNotice = "The local API is offline. Start the Worker, then retry."
 
   var outbox: [Card] { cards.filter { $0.pending != nil } }
   var conflicts: [Card] { cards.filter(\.conflicted) }
@@ -136,10 +136,11 @@ final class Workspace: ObservableObject {
     defer { busy = false }
     do {
       invitations = try await client.invitations()
+      if message == connectionNotice { message = nil }
       connection = .online
     } catch {
       connection = .offline
-      message = "The local API is offline. Start the Worker, then retry."
+      message = connectionNotice
     }
   }
 
@@ -228,7 +229,6 @@ final class Workspace: ObservableObject {
       failures = 0
       lastSync = Date()
       connection = .online
-      offlineSince = nil
       if report.missingImages > 0 {
         message = "Some photos could not be verified. Another attempt will run automatically."
       } else if report.rejected > 0 {
@@ -247,7 +247,6 @@ final class Workspace: ObservableObject {
       do { try reloadLocal() } catch { message = Self.explain(error) }
       if error as? FieldError == .offline {
         connection = .offline
-        if offlineSince == nil { offlineSince = Date() }
       } else {
         connection = .unavailable
         message = Self.explain(error)
