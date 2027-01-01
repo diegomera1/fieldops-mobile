@@ -176,6 +176,7 @@ struct ReportForm: View {
           .focused($focus, equals: .reading).keyboardType(.numberPad).accessibilityLabel(
             "Reading in " + task.unit
           )
+          .frame(minHeight: 44)
           .accessibilityIdentifier("report.reading")
           .onChange(of: reading) { _, next in
             let valid = String(next.filter { $0.isASCII && $0.isNumber }.prefix(3))
@@ -184,7 +185,20 @@ struct ReportForm: View {
           }
         Spacer()
         Text(task.unit).font(.headline).foregroundStyle(Color.detailInk)
-      }.padding(12).background(Color.canvas, in: RoundedRectangle(cornerRadius: 12))
+        if focus == .reading {
+          Button {
+            focus = nil
+          } label: {
+            Image(systemName: "keyboard.chevron.compact.down").frame(width: 44, height: 44)
+              .contentShape(Rectangle())
+          }.accessibilityLabel("Finish reading").accessibilityIdentifier("report.finish")
+        }
+      }
+      .padding(.leading, 12).padding(.trailing, focus == .reading ? 4 : 12).padding(.vertical, 4)
+      .background(Color.canvas, in: RoundedRectangle(cornerRadius: 12))
+      .overlay(
+        RoundedRectangle(cornerRadius: 12).stroke(
+          focus == .reading ? Color.action : .clear, lineWidth: 2))
       Text("Sample range \(task.targetLow)–\(task.targetHigh) \(task.unit)")
         .font(.caption).foregroundStyle(outside ? Color.caution : Color.detailInk)
       Picker("Finding", selection: $finding) {
@@ -200,6 +214,9 @@ struct ReportForm: View {
         .lineLimit(2...5).focused($focus, equals: .note)
         .accessibilityLabel("Inspection notes").accessibilityIdentifier("report.note")
         .padding(12).background(Color.canvas, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(
+          RoundedRectangle(cornerRadius: 12).stroke(
+            focus == .note ? Color.action : .clear, lineWidth: 2))
     }.paper()
   }
 

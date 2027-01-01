@@ -241,9 +241,29 @@ final class FieldOpsUITests: XCTestCase {
     XCTAssertTrue(app.buttons["camera.use"].waitForNonExistence(timeout: 5))
     try wait(app.images["photo.preview"])
     let field = app.textFields["report.reading"]
+    // A prior synced photo makes this form taller. A hittable edge can
+    // still be covered by the navigation bar after dismissing the camera.
+    // Put the entire field in the central viewport and wait for scrolling
+    // to finish before requiring real keyboard focus.
+    if field.frame.minY < app.frame.height * 0.24 { app.swipeDown() }
+    var stable = 0
+    var previous = field.frame
+    for _ in 0..<32 {
+      try await Task.sleep(for: .milliseconds(100))
+      let rect = field.frame
+      let central = rect.minY > app.frame.height * 0.22 && rect.maxY < app.frame.height * 0.75
+      stable = central && rect.equalTo(previous) && field.isHittable ? stable + 1 : 0
+      previous = rect
+      if stable >= 3 { break }
+    }
+    XCTAssertGreaterThanOrEqual(stable, 3)
     try tap(field, in: app)
+    let keyboardDone = app.buttons["report.finish"]
+    try wait(keyboardDone, timeout: 5)
+    try await capture("keyboard")
     field.typeText("1")
-    if app.buttons["Done"].exists { app.buttons["Done"].tap() }
+    XCTAssertNotEqual(field.value as? String, "50")
+    try tap(keyboardDone, in: app)
     try wait(app.descendants(matching: .any)["photo.mismatch"])
     XCTAssertFalse(app.buttons["report.save"].isEnabled)
     try tap(app.buttons["report.remove"], in: app)
